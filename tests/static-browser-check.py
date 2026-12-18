@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as root:
             page.on("request",lambda r:seen.append(r.url))
             page.goto(address)
             assert page.locator("html").get_attribute("data-static-site")=="1"
-            assert not page.locator("#adminOpen").is_visible()
+            page.locator("#adminOpen").wait_for(state="hidden")
             with page.expect_response("**/project/data/newyear.json") as response:
                 page.get_by_role("button",name="开启新年之旅").click()
             assert response.value.ok
