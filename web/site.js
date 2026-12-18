@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const staticSite=document.documentElement.dataset.staticSite==='1';
-if(staticSite)$('[data-upload],#adminOpen').forEach(el=>{el.hidden=true});
+if(staticSite)document.querySelectorAll('[data-upload],#adminOpen').forEach(el=>{el.hidden=true});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), small=matchMedia('(max-width:660px)');
 let act='welcome', uploadScope='newyear', adminToken='', useAdmin=false, treeBatch=0, treeCount=0, paused=false, viewing=false;
 let entries={newyear:[],tree:[]}, wishes=[], photos=[], lastWish=0;
