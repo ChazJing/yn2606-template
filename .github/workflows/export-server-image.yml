@@ -1,0 +1,74 @@
+name: Build yn2606 server image
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/export-server-image.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'compose.yaml'
+      - 'package.json'
+      - 'scripts/**'
+      - 'src/**'
+      - 'web/**'
+      - 'server/**'
+      - 'content/**'
+      - 'licenses/**'
+      - 'LICENSE'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux amd64 deployment image
+        run: |
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -t yn2606-website:latest .
+      - name: Test the exact offline Compose deployment
+        env:
+          UPLOAD_PASSWORD: ci-test-upload
+          ADMIN_PASSWORD: ci-test-admin-not-a-real-password
+          BIND_PORT: "18080"
+          REQUIRE_APPROVAL: "1"
+          TRUST_PROXY: "0"
+        run: |
+          mkdir -p imports
+          docker compose -p yn2606 config --quiet
+          docker compose -p yn2606 up -d --no-build --pull never
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:18080/api/health; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:18080/api/health
+          curl --fail --silent --show-error http://127.0.0.1:18080/ --output /dev/null
+          docker compose -p yn2606 ps
+      - name: Export and checksum the tested image
+        run: |
+          set -o pipefail
+          docker save yn2606-website:latest | gzip -1 > yn2606-website-amd64.tar.gz
+          sha256sum yn2606-website-amd64.tar.gz > yn2606-website-amd64.tar.gz.sha256
+          printf 'Source commit: %s\n' "$GITHUB_SHA" > image-info.txt
+          docker image inspect yn2606-website:latest --format 'Image: {{.Id}} | OS: {{.Os}} | Architecture: {{.Architecture}}' >> image-info.txt
+          ls -lh yn2606-website-amd64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yn2606-server-image-amd64
+          path: |
+            yn2606-website-amd64.tar.gz
+            yn2606-website-amd64.tar.gz.sha256
+            image-info.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Show container logs if deployment test failed
+        if: failure()
+        env:
+          UPLOAD_PASSWORD: ci-test-upload
+          ADMIN_PASSWORD: ci-test-admin-not-a-real-password
+          BIND_PORT: "18080"
+        run: docker compose -p yn2606 logs --tail=80 website

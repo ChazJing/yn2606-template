@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "id": "newyear-example-1",
+      "kind": "wish",
+      "text": "新年快乐，万事顺意！",
+      "nickname": "示例祝福",
+      "status": "published",
+      "position": 1,
+      "created": 0,
+      "url": null
+    },
+    {
+      "id": "newyear-example-2",
+      "kind": "wish",
+      "text": "愿新的一年满是欢笑与惊喜。",
+      "nickname": "示例祝福",
+      "status": "published",
+      "position": 2,
+      "created": 0,
+      "url": null
+    },
+    {
+      "id": "newyear-example-3",
+      "kind": "wish",
+      "text": "所遇皆美好，所愿皆成真。",
+      "nickname": "示例祝福",
+      "status": "published",
+      "position": 3,
+      "created": 0,
+      "url": null
+    }
+  ]
+}

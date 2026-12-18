@@ -1,0 +1,15 @@
+.vendor/
+public/
+node_modules/
+test-results/
+
+.env
+data/
+*.sqlite*
+
+imports/
+deliverables/
+
+# Optional personal media should not be committed accidentally.
+content/media/*
+!content/media/README.md

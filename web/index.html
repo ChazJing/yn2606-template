@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100d24"><meta name="robots" content="noindex,nofollow"><title>示例班 · 岁启新章，喜乐同行</title><link rel="stylesheet" href="./site.css"><script type="module" src="./site.js"></script><script src="./celebration.js" defer></script></head>
+<body>
+<audio id="music" src="./music.m4a" preload="metadata" loop></audio>
+<header class="site-header"><a class="logo" href="#welcome" data-go="welcome">示例<span>班</span></a><nav aria-label="页面导航"><button data-go="welcome" aria-current="page">欢迎</button><button data-go="newyear">新年祝福</button><button data-go="tree">圣诞树</button></nav><button class="music" id="musicToggle" aria-label="播放或暂停音乐"><span class="music-icon">♫</span><span id="musicLabel">音乐</span></button></header>
+<main>
+<section id="welcome" class="act welcome active" aria-labelledby="welcome-title">
+ <canvas class="sky" id="welcomeSky" aria-hidden="true"></canvas>
+ <div class="welcome-glow"></div><div class="welcome-content">
+  <div class="year-ring" aria-hidden="true"><div class="ring ring-outer"></div><div class="ring ring-inner"></div><span>2027</span><i class="spark s1">✦</i><i class="spark s2">✧</i><i class="spark s3">✦</i><i class="spark s4">✧</i></div>
+  <p class="kicker">给示例班的新年礼物</p><h1 id="welcome-title">嘿，示例班的小朋友，<br>你来了<span>～</span></h1>
+  <p class="welcome-copy">新年快乐！这里，藏着属于我们的一些欢喜与回忆。</p>
+  <button class="primary" data-go="newyear">开启新年之旅 <span aria-hidden="true">→</span></button>
+ </div>
+ <p class="welcome-bottom">愿每一个平凡日子，都有闪闪发光的瞬间。</p>
+</section>
+<section id="newyear" class="act newyear" hidden aria-labelledby="newyear-title">
+ <div class="firework-area"><canvas id="fireworks" aria-hidden="true"></canvas><div id="wishLayer" class="wish-layer" aria-live="off"></div><div class="year-heading"><span>二零二七 · 示例班</span><h2 id="newyear-title">岁启新章，喜乐同行</h2><p>烟火向星辰，所愿皆成真</p></div></div>
+ <div class="photo-section"><div class="photo-top"><h3>我们的闪光瞬间</h3><div class="controls"><button id="pausePhotos" class="outline">暂停滚动</button><button class="outline" data-upload="newyear">✚ 留下祝福 / 照片</button></div></div>
+  <div class="photo-wall" aria-label="循环照片墙"><div class="photo-track" id="track0"></div><div class="photo-track" id="track1"></div></div>
+  <div class="act-next"><button class="primary" data-go="tree">还有一份礼物 <span>→</span></button></div>
+ </div>
+</section>
+<section id="tree" class="act tree-act" hidden aria-labelledby="tree-title">
+ <div class="tree-heading"><div><span class="kicker">把心意挂在树上</span><h2 id="tree-title">圣诞快乐，示例班！</h2></div><div class="controls"><button class="outline" id="nextTree">下一组挂饰</button><button class="primary small" data-upload="tree">✚ 挂上我的心意</button></div></div>
+ <div class="tree-wrap"><iframe title="可互动的粒子圣诞树" id="treeFrame" allow="camera; fullscreen" loading="lazy"></iframe><p id="treeLoading" class="tree-loading">正在点亮圣诞树…</p></div>
+ <p class="tree-hint">旋转、缩放，寻找树上的相片与祝福。主题设置仅保存在你的浏览器中。</p>
+</section>
+</main>
+<footer><details><summary>项目致谢 · 了解音乐与技术来源</summary><div class="credits">感谢 <a href="https://github.com/Octy-10/xmas" target="_blank" rel="noopener">十月（Octy-10）</a> 的 MIT 开源粒子树与交互实现；彩纸光标源自 React Bits Pro · Celebration Cursor 的设计启发（独立实现）；手势识别采用 MediaPipe Tasks Vision / Hand Landmarker；字体遵循对应 OFL 许可。<br>模板不附带背景音乐；如添加音乐，请使用自制或已获得授权的音频，并补充署名。</div></details><button class="text-button" id="adminOpen">管理</button></footer>
+<dialog id="uploadDialog"><form id="uploadForm"><div class="dialog-head"><h2 id="uploadHeading">留下你的心意</h2><button type="button" data-close="uploadDialog" aria-label="关闭">×</button></div><label>内容类型<select name="kind" id="contentKind"><option value="wish">祝福语</option><option value="photo">照片</option></select></label><label id="photoInput" hidden>选择照片<input type="file" name="image" accept="image/jpeg,image/png,image/webp"><small>原始照片不限制文件大小，上传前自动压缩为展示用图片，不保存原图。仅上传获得同意、适合公开展示的照片。</small></label><label>祝福语 / 照片说明<textarea name="text" maxlength="50" rows="3" placeholder="写下想对同学们说的话"></textarea><small id="counter">0 / 50</small></label><label>昵称（可不填）<input name="nickname" maxlength="20" placeholder="匿名也可以"></label><label>上传口令<input type="password" name="password" autocomplete="off" required placeholder="请输入班级口令"></label><p class="muted">提交后将进入对应页面的内容区。</p><button class="primary" type="submit">提交心意</button><p class="form-status" id="uploadStatus" role="status"></p></form></dialog>
+<dialog id="viewer"><div class="dialog-head"><h2>照片</h2><button data-close="viewer" aria-label="关闭">×</button></div><img id="viewerImage" alt="班级照片"><p id="viewerText"></p></dialog>
+<dialog id="adminDialog"><div class="dialog-head"><h2>内容管理</h2><button data-close="adminDialog" aria-label="关闭">×</button></div><form id="adminLogin"><label>管理密码<input type="password" name="password" autocomplete="current-password" required></label><button class="primary" type="submit">登录</button></form><div id="adminPanel" hidden><div class="controls"><select id="adminScope"><option value="newyear">新年祝福</option><option value="tree">圣诞树</option></select><button id="adminAdd" class="outline">新增内容</button><button id="adminLogout" class="outline">退出</button></div><div class="controls" style="margin-top:12px"><button class="outline" id="adminImport">批量导入祝福语（JSON）</button><input type="file" id="wishFile" accept=".json,application/json" hidden></div><div id="adminList"></div></div><p class="form-status" id="adminStatus" role="status"></p></dialog>
+</body></html>

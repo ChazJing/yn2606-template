@@ -1,0 +1,23 @@
+services:
+  website:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${BIND_PORT:-8080}:8080"
+    environment:
+      UPLOAD_PASSWORD: "${UPLOAD_PASSWORD:?Set UPLOAD_PASSWORD in .env}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set a strong ADMIN_PASSWORD in .env}"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      REQUIRE_APPROVAL: "${REQUIRE_APPROVAL:-0}"
+    volumes:
+      - newyear_data:/data/newyear
+      - tree_data:/data/tree
+      - ./imports:/imports:ro
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8080/api/health').then(r=>{if(!r.ok)throw Error()})"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  newyear_data:
+  tree_data:

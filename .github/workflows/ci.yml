@@ -1,0 +1,33 @@
+name: Verify yn2606
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm run build
+      - run: npm test
+      - name: Check final website
+        run: |
+          test -s public/index.html
+          test -s public/tree/index.html
+          test ! -e content/media/music.m4a || test -s public/music.m4a
+          test -z "$(find public -name 'photo-*.webp' -print -quit)"
+      - name: Browser checks
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python tests/browser-check.py
+      - name: Check GitHub Pages static mode at a project subpath
+        run: |
+          STATIC_SITE=1 npm run build
+          python tests/static-browser-check.py
